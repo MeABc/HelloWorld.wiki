@@ -73,7 +73,7 @@ GoProxy 代理设置
 >	```
 >	"Address": "127.0.0.1:8087",
 >	
->	"Address": "0.0.0.0:8087",
+>	"Address": "0.0.0.0:8087", 或者 "Address": ":8087",
 >	```
 >    
 >注：   
@@ -94,7 +94,7 @@ GoProxy 代理设置
 >
 
 * "RequestFilters" 子项
->作用：(终端)请求筛选。   
+>作用：(代理下游)请求筛选。   
 >
 >支持以下类型和方法。不懂或者不理解的不要修改。   
 >
@@ -359,6 +359,22 @@ GAE 代理配置。
 >	* "Ciphers" 子项：   
 >	>作用：SSL Cipher Suite。 加密算法套件。   
 >	>此项配合 "Version" 子项使用。 强制开启 HTTP/2 时，这里必须要有支持 HTTP/2 的 CipherSuites 。   
+>	>
+>	> ```
+>	> HTTP/2 CipherSuites
+>	> "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256"
+>	> "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384"
+>	> "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+>	> "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384"
+>	> // "TLS_DHE_RSA_WITH_AES_128_GCM_SHA256" ---- 下面这两个 GoProxy 目前不支持。
+>	> // "TLS_DHE_RSA_WITH_AES_256_GCM_SHA384"
+>	> ```
+>	>
+>	> ```
+>	> TLS 1.3 CipherSuites
+>	> "TLS_AES_128_GCM_SHA256"
+>	> ```
+>	>
 >
 >	* "ServerName" 子项：   
 >	>作用：TLS Server Name Indication (TLS SNI)。----自定义 ServerName。   
@@ -929,7 +945,7 @@ PHP 代理配置。
 SSL 证书相关设置。   
 
 * "TLSVersion" 选项
->作用：对终端开启 TLS 支持版本。（终端: GoProxy 代理下游终端，如浏览器。）   
+>作用：对代理下游开启 TLS 支持版本。（代理下游应用程序: 如浏览器等。）   
 >
 >选项有："TLSv0","TLSv1","TLSv1.1","TLSv1.2","TLSv1.3"   
 >
