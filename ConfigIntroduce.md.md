@@ -2,7 +2,7 @@
 
 ## 前言   
 
-　　以 r1428 版为准。以后版本有出入再修改。这是新人入门用的，不是最详细的配置介绍，以能运行能用为准。最主要的配置文件为 httpproxy.json 和 gae.json 。没有写到的地方(选项或者配置文件)一般不要修改，如要修改，前提是你理解它的具体作用或者用途。   
+　　以 r1523 版为准。以后版本有出入再修改。这是新人入门用的，不是最详细的配置介绍，以能运行能用为准。最主要的配置文件为 httpproxy.json 和 gae.json 。没有写到的地方(选项或者配置文件)一般不要修改，如要修改，前提是你理解它的具体作用或者用途。   
 　　注：   
 a．首次运行 GoProxy ，Windows 系统建议用 "右键" --> "以管理员身份运行" ，以解决证书问题(自动导入证书)。   
 b．支持 autorange 和 HTTP/2 。有时默认配置会关闭这两项，具体以实际情况为准。   
@@ -78,7 +78,7 @@ GoProxy 代理设置
 >    
 >注：   
 >a．第一种是只能本机使用。   
->b．第二种是多台电脑共享 GoProxy 代理时使用。本机也能使用。   
+>b．第二种是多台电脑共享 GoProxy 代理时使用。代理监听端口暴露在公网时最好启用认证。   
 
 * "KeepAlivePeriod" 子项
 >作用：设置持久连接保持的时间(时长)。--目前这参数貌似没有用到(没有找到)。   
@@ -164,7 +164,7 @@ GAE 代理配置。
 >
 >　　服务端密码设置(gae.go文件)   
 >
->前提：须先下载 gae 服务端 https://github.com/phuslu/goproxy/archive/server.gae.zip 。   
+>前提：须先下载 gae 服务端 https://github.com/phuslu/gop/archive/server.gae.zip 。   
 >
 >用文本编辑器打开 gae 目录下的 gae.go 文件，不建议使用 Windows 自带的记事本，推荐 [notepad++](http://notepad-plus-plus.org/) 或者 [notepad2](http://www.flos-freeware.ch/notepad2.html) 。   
 >
@@ -350,7 +350,7 @@ GAE 代理配置。
 >
 >	* "Version" 子项：
 >	>作用：代理上游 https 连接时使用的 TLS 协议版本号。 强制开启 HTTP/2 这里必须是 TLSv1.2 。   
->	>(r1092 httpproxy/filters/gae/gae.go#L145-L152)   
+>	>(r1523 httpproxy/filters/gae/gae.go#L139)   
 >	>此项配合 "Ciphers" 子项使用。   
 >
 >	* "ClientSessionCacheSize" 子项：   
@@ -368,7 +368,7 @@ GAE 代理配置。
 >作用：Google 证书。(GIAG2.crt： pubkey取公钥/der转格式/SHA256校验和->二进制/Base64编码)   
 > GoogleG2PKP=$(curl -s https://pki.google.com/GIAG2.crt | openssl x509 -pubkey | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl base64)   
 >此项配合 "SSLVerify" 选项使用。   
->这个不用改，GoogleG2KeyID 如有变化，ci build 时会自动修改。
+>这个不用改，GoogleG2KeyID 如有变化，ci build ( ci.sh ) 时会自动修改。
 
 * "FakeOptions" 选项
 >作用：自定义 HTTP OPTIONS 请求头。   
@@ -403,13 +403,13 @@ GAE 代理配置。
 >	>	"SocketReadBuffer": 套接字读取缓冲区大小。
 >	>	"DualStack": 双栈( IPv4 和 IPv6 )。
 >	>	"KeepAlive": 持久连接保持的时间(时长)。
->	>	"Level": IP 筛选并发数。(r1158 httpproxy/helpers/dialer2.go#L189-L229)
+>	>	"Level": IP 筛选并发数。(r1523 httpproxy/helpers/dialer2.go)
 >	>	"Timeout": 建立 TCP 连接超时。
 >	>	```
 >	>
 >
 >	* "Proxy" 子项
->	>作用: GAE 代理的前置代理设置。前置代理支持 http 、 https 、 ssh 、 socks4 和 socks5 。   
+>	>作用: GAE 代理的前置代理设置。前置代理支持 QUIC、http、https、ssh、socks4 和 socks5 。   
 >	>
 >	>	```
 >	>	"Enabled": 选项开关。参数: true (开启) 或者 false (关闭)。
@@ -419,18 +419,20 @@ GAE 代理配置。
 >	>	
 >	>	具体格式如下：
 >	>	
->	>	http://XXX.XXX.XXX.XXX:1080         http 代理( http1 代理)
+>	>	quic://XXX.XXX.XXX.XXX:1080         QUIC 代理
+>	>	http://XXX.XXX.XXX.XXX:1080         http 代理
 >	>	https://XXX.XXX.XXX.XXX:1080         https 代理
+>	>	https+h2://XXX.XXX.XXX.XXX:1080         http2 代理
 >	>	socks4://XXX.XXX.XXX.XXX:1080       socks4 代理
 >	>	socks4a://XXX.XXX.XXX.XXX:1080       socks4a 代理
 >	>	socks://XXX.XXX.XXX.XXX:1080       socks5 代理
 >	>	socks5://XXX.XXX.XXX.XXX:1080       socks5 代理
 >	>	ssh://XXX.XXX.XXX.XXX:1080       ssh 代理(此项配合 ssh2.json 配置文件使用)
->	>	ssh://XXX.XXX.XXX.XXX:1080       ssh 代理(此项配合 ssh2.json 配置文件使用)
+>	>	ssh2://XXX.XXX.XXX.XXX:1080       ssh 代理(同上)
 >	>	```
 >	>
->	> (r833 httpproxy/proxy/proxy.go#L86-L90)   
->	> (r932 httpproxy/filters/gae/gae.go#L249-L264)   
+>	> (r1523 httpproxy/proxy/proxy.go#L85-L102)   
+>	> (r1523 httpproxy/filters/gae/gae.go#L250-L274)   
 >	>
 >	>使用前置代理时，关闭以下选项：   
 >	>a．关闭 "ForceHTTP2" 选项。   
@@ -529,7 +531,7 @@ PHP 代理配置。
 >	>
 >
 >	* "Proxy" 子项
->	>作用：PHP 代理的前置代理设置。前置代理支持 http 、 https 、 ssh 、 socks4 和 socks5 。   
+>	>作用：PHP 代理的前置代理设置。前置代理支持 QUIC、http、https、ssh、socks4 和 socks5 。   
 >	>
 >	>	```
 >	>	"Enabled": 选项开关。参数: true (开启) 或者 false (关闭)。
@@ -539,18 +541,20 @@ PHP 代理配置。
 >	>	
 >	>	具体格式如下：
 >	>	
->	>	http://XXX.XXX.XXX.XXX:1080         http 代理( http1 代理)
+>	>	quic://XXX.XXX.XXX.XXX:1080         QUIC 代理
+>	>	http://XXX.XXX.XXX.XXX:1080         http 代理
 >	>	https://XXX.XXX.XXX.XXX:1080         https 代理
+>	>	https+h2://XXX.XXX.XXX.XXX:1080         http2 代理
 >	>	socks4://XXX.XXX.XXX.XXX:1080       socks4 代理
 >	>	socks4a://XXX.XXX.XXX.XXX:1080       socks4a 代理
 >	>	socks://XXX.XXX.XXX.XXX:1080       socks5 代理
 >	>	socks5://XXX.XXX.XXX.XXX:1080       socks5 代理
 >	>	ssh://XXX.XXX.XXX.XXX:1080       ssh 代理(此项配合 ssh2.json 配置文件使用)
->	>	ssh2://XXX.XXX.XXX.XXX:1080       ssh 代理(此项配合 ssh2.json 配置文件使用)
+>	>	ssh2://XXX.XXX.XXX.XXX:1080       ssh 代理(同上)
 >	>	```
 >	>
->	> (r833 httpproxy/proxy/proxy.go#L86-L90)   
->	> (r932 httpproxy/filters/php/php.go#L154-L169)   
+>	> (r1523 httpproxy/proxy/proxy.go#L85-L102)   
+>	> (r1523 httpproxy/filters/php/php.go#L117-L138)   
 >	>
 >	>使用前置代理时，关闭以下选项：   
 >	>a．关闭配置文件 gae.json 里的 "ForceHTTP2" 选项。   
@@ -586,7 +590,7 @@ PHP 代理配置。
 
 ## auth.json 配置文件
 
-代理认证设置
+代理认证设置 ---- 代理监听端口暴露在公网时最好启用认证。   
 
 * "CacheSize" 选项
 >作用：认证信息缓存
@@ -753,7 +757,8 @@ PHP 代理配置。
 >	"3gp", "3gpp", "avi", "f4v", "flv", "m4p", "mkv", "mp4"   
 >	"mp4v", "mpv4", "rmvb", ".webp", ".js", ".css"   
 >	```
->(r833 httpproxy/filters/gae/gaeserver.go#L187)   
+>(r1523 httpproxy/filters/gae/gaeserver.go#L184)   
+>(r1523 httpproxy/helpers/transport.go#L115)   
 >
 
 * "Sites" 选项
@@ -796,7 +801,7 @@ PHP 代理配置。
 >	>
 >
 >	* "Proxy" 子项
->	>作用： direct (直连) 的前置代理设置。前置代理支持 http 、 https 、 ssh 、 socks4 和 socks5 。   
+>	>作用： direct (直连) 的前置代理设置。前置代理支持 QUIC、http、https、ssh、socks4 和 socks5 。   
 >	>
 >	>	```
 >	>	"Enabled": 选项开关。参数: true (开启) 或者 false (关闭)。
@@ -806,18 +811,19 @@ PHP 代理配置。
 >	>	
 >	>	具体格式如下：
 >	>	
->	>	http://XXX.XXX.XXX.XXX:1080         http 代理( http1 代理)
+>	>	quic://XXX.XXX.XXX.XXX:1080         QUIC 代理
+>	>	http://XXX.XXX.XXX.XXX:1080         http 代理
 >	>	https://XXX.XXX.XXX.XXX:1080         https 代理
 >	>	socks4://XXX.XXX.XXX.XXX:1080       socks4 代理
 >	>	socks4a://XXX.XXX.XXX.XXX:1080       socks4a 代理
 >	>	socks://XXX.XXX.XXX.XXX:1080       socks5 代理
 >	>	socks5://XXX.XXX.XXX.XXX:1080       socks5 代理
 >	>	ssh://XXX.XXX.XXX.XXX:1080       ssh 代理(此项配合 ssh2.json 配置文件使用)
->	>	ssh2://XXX.XXX.XXX.XXX:1080       ssh 代理(此项配合 ssh2.json 配置文件使用)
+>	>	ssh2://XXX.XXX.XXX.XXX:1080       ssh 代理(同上)
 >	>	```
 >	>
->	> (r833 httpproxy/proxy/proxy.go#L86-L90)   
->	> (r932 httpproxy/filters/direct/direct.go#L110-L132)   
+>	> (r1523 httpproxy/proxy/proxy.go#L85-L102)   
+>	> (r1523 httpproxy/filters/direct/direct.go#L101-L122)   
 >	>
 >	>使用前置代理时，关闭以下选项：   
 >	>a．关闭配置文件 gae.json 里的 "ForceHTTP2" 选项。   
