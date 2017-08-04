@@ -14,7 +14,7 @@ d．(所有的)配置文件都支持 xxx.user.json (用户配置文件)。升级
 >
 >方法三：如 gae.json，使用 [notepad++](http://notepad-plus-plus.org/) 或者 [notepad2](http://www.flos-freeware.ch/notepad2.html) 新建名为 gae.user.json 的文件，文件格式选 "UTF-8", 内容举例如下：   
 >
->	```javascript
+>	```
 >	{
 >		"AppIDs": [
 >			"AppID1",
