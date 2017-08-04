@@ -14,7 +14,7 @@ d．(所有的)配置文件都支持 xxx.user.json (用户配置文件)。升级
 >
 >方法三：如 gae.json，使用 [notepad++](http://notepad-plus-plus.org/) 或者 [notepad2](http://www.flos-freeware.ch/notepad2.html) 新建名为 gae.user.json 的文件，文件格式选 "UTF-8", 内容举例如下：   
 >
->	```
+>	```javascript
 >	{
 >		"AppIDs": [
 >			"AppID1",
@@ -188,6 +188,7 @@ GAE 代理配置。
 >作用：验证服务器的 SSL 证书。检查服务器的 SSL 证书是否是 Google 证书。   
 >[Google 证书 https://pki.google.com/GIAG2.crt](https://pki.google.com/GIAG2.crt)   
 >此项配合 "GoogleG2KeyID" 选项使用。   
+>这个参数还有一个功能就是作为 GAE UrlFetch 的参数，即决定服务端在下载时是否验证证书。(issues#1927)。   
 >
 >参数：   
 >
@@ -226,11 +227,13 @@ GAE 代理配置。
 >参数：   
 >
 >	```
->	false : 开启 HTTP/2 模式。先验证 IP 是否支持 HTTP/2 ，否则使用 HTTP/1.1 。   
->	true : 关闭 HTTP/2 模式，所有 IP 都使用 HTTP/1.1 模式。   
+>	false : 开启 HTTP/2 模式。自动检测是否支持 HTTP/2 ，否则使用 HTTP/1.1 。   
+>	true : 关闭 HTTP/2 模式。所有 IP 都使用 HTTP/1.1 连接。   
 >	```
 >
 >此项配合 "HostMap" 选项使用。   
+>(r1523 httpproxy/filters/gae/gae.go#L292)
+>
 
 * "ForceHTTP2" 选项
 >作用：强制开启 HTTP/2 模式。不懂或者不理解 HTTP/1.1 和 HTTP/2 的区别不要修改。   
@@ -274,7 +277,8 @@ GAE 代理配置。
 >
 >注:   
 >a．使用 GAE 和 PHP 前置代理时关闭此项。   
->b. QUIC 模式和前置代理( "Transport" --> "Proxy" --> "Enabled" )开启时无效。   
+>(r1523 httpproxy/filters/gae/gae.go#L334)   
+>
 
 * "EnableRemoteDNS" 选项
 >作用：是否启用远程 DNS 解析。   
